@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
-#include <stdbool.h>
 
 /**
  * @brief считывание вещественного числа с проверкой ввода
@@ -24,14 +23,7 @@ void checkStep(const double step);
 void checkSegment(const double xbegin, const double xend);
 
 /**
- * @brief проверка принадлежности точки области определения функции
- * @param x значение аргумента
- * @return true, если функция определена в точке; иначе false
- */
-bool isOOF(const double x);
-
-/**
- * @brief вычисление значения функции y = 3x - 14 + e^x - e^(-x)
+ * @brief вычисление значения заданной функции в точке x
  * @param x значение аргумента
  * @return вычисленное значение функции
  */
@@ -48,16 +40,10 @@ int main()
     double step = getValue("Enter step: ");
     checkStep(step);
     checkSegment(xbegin, xend);
+
     for (double x = xbegin; x <= xend + step / 2.0; x += step)
     {
-        if (isOOF(x))
-        {
-            printf("x = %lf, y = %lf\n", x, getY(x));
-        }
-        else
-        {
-            printf("x = %lf, y is not defined\n", x);
-        }
+        printf("x = %lf, y = %lf\n", x, getY(x));
     }
     return 0;
 }
@@ -95,13 +81,7 @@ void checkSegment(const double xbegin, const double xend)
     }
 }
 
-bool isOOF(const double x)
-{
-    return isfinite(getY(x));
-}
-
 double getY(const double x)
 {
     return 3.0 * x - 14.0 + exp(x) - exp(-x);
 }
-
