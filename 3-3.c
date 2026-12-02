@@ -5,10 +5,23 @@
 
 /**
  * @brief считывание вещественного числа с проверкой ввода
- * @param текст подсказки для пользователя
+ * @param message текст подсказки для пользователя
  * @return считанное значение типа double
  */
 double getValue(const char* message);
+
+/**
+ * @brief проверка корректности шага табулирования
+ * @param step шаг изменения аргумента
+ */
+void checkStep(const double step);
+
+/**
+ * @brief проверка корректности границ интервала
+ * @param xbegin начало интервала
+ * @param xend конец интервала
+ */
+void checkSegment(const double xbegin, const double xend);
 
 /**
  * @brief проверка корректности заданной точности
@@ -17,12 +30,10 @@ double getValue(const char* message);
 void checkEpsilon(const double e);
 
 /**
- * @brief проверка корректности границ интервала и шага
- * @param xbegin начало интервала
- * @param xend конец интервала
- * @param step шаг табулирования
+ * @brief проверка попадания аргумента в область сходимости ряда
+ * @param x значение аргумента
  */
-void checkInterval(const double xbegin, const double xend, const double step);
+void checkConvergence(const double x);
 
 /**
  * @brief вычисление точного значения заданной функции
@@ -53,20 +64,25 @@ double getSeriesSum(const double x, const double e);
  */
 int main()
 {
-    const double X_BEGIN = 0.1;
-    const double X_END = 0.8;
-    const double STEP = 0.1;
-    const int MAX_ITER = 1000000;
+    double xbegin = getValue("Enter segment start: ");
+    double xend = getValue("Enter segment end: ");
+    double step = getValue("Enter step: ");
+    checkStep(step);
+    checkSegment(xbegin, xend);
 
-    checkInterval(X_BEGIN, X_END, STEP);
-    double e = getValue("Enter epsilon (for example 4e-5): ");
+    double e = getValue("Enter epsilon: ");
     checkEpsilon(e);
 
+    checkConvergence(xbegin);
+    checkConvergence(xend);
+
     printf("\n%10s | %15s | %15s\n", "x", "f(x)", "S(x)");
+    printf("----------------------------------------------\n");
 
-
-    for (double x = X_BEGIN; x <= X_END + STEP / 2.0; x += STEP)
+    int count = (int)floor((xend - xbegin) / step + 1e-9);
+    for (int i = 0; i <= count; i++)
     {
+        double x = xbegin + i * step;
         double f = getFunction(x);
         double s = getSeriesSum(x, e);
         printf("%10.4lf | %15.8lf | %15.8lf\n", x, f, s);
@@ -79,7 +95,7 @@ double getValue(const char* message)
 {
     if (message != NULL)
     {
-        printf("%s", message);
+        printf("%s\n", message);
     }
     double value = 0;
     if (scanf("%lf", &value) != 1)
@@ -88,6 +104,24 @@ double getValue(const char* message)
         exit(1);
     }
     return value;
+}
+
+void checkStep(const double step)
+{
+    if (step <= 0)
+    {
+        printf("Error, step has to be positive\n");
+        exit(1);
+    }
+}
+
+void checkSegment(const double xbegin, const double xend)
+{
+    if (xbegin > xend)
+    {
+        printf("Error, segment begin has to be less or equal segment end\n");
+        exit(1);
+    }
 }
 
 void checkEpsilon(const double e)
@@ -99,11 +133,11 @@ void checkEpsilon(const double e)
     }
 }
 
-void checkInterval(const double xbegin, const double xend, const double step)
+void checkConvergence(const double x)
 {
-    if (step <= 0 || xbegin > xend)
+    if (fabs(1.0 + x) >= 1.0 - DBL_EPSILON)
     {
-        printf("Error, invalid interval or step\n");
+        printf("Error, series diverges at x = %lf\n", x);
         exit(1);
     }
 }
@@ -125,9 +159,8 @@ double getSeriesSum(const double x, const double e)
     double a = -t * t;
     double sum = 0.0;
     int n = 1;
-    const int MAX_ITER = 1000000;
 
-    while (fabs(a) >= e - DBL_EPSILON && n < MAX_ITER)
+    while (fabs(a) >= e - DBL_EPSILON)
     {
         sum += a;
         a *= getCoef(x, n);
