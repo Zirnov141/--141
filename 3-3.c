@@ -5,14 +5,14 @@
 
 /**
  * @brief считывание вещественного числа с проверкой ввода
- * @param message текст подсказки для пользователя
+ * @param текст подсказки для пользователя
  * @return считанное значение типа double
  */
 double getValue(const char* message);
 
 /**
  * @brief проверка корректности шага табулирования
- * @param step шаг изменения аргумента
+ * @param шаг изменения аргумента
  */
 void checkStep(const double step);
 
