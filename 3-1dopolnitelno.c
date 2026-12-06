@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <limits.h>
+#include <math.h>
 
 /**
  * @brief считывание вещественного числа с проверкой ввода
@@ -10,7 +12,7 @@ double getValue(const char* message);
 
 /**
  * @brief проверка корректности порогового значения h
- * @param h предельное значение суммы
+ * @param h предельное значение суммы, должно быть натуральным числом
  */
 void checkLimit(const double h);
 
@@ -23,13 +25,13 @@ int main()
     double h = getValue("Enter h: ");
     checkLimit(h);
     int n = 0;
-    int s = 0;
+    long long s = 0;
     while (s < h)
     {
         n++;
         s += n;
     }
-    printf("Last term = %d, Sum = %d\n", n, s);
+    printf("Last term = %d, Sum = %lld\n", n, s);
     return 0;
 }
 
@@ -50,9 +52,14 @@ double getValue(const char* message)
 
 void checkLimit(const double h)
 {
-    if (h <= 0)
+    if (h <= 0 || h != floor(h))
     {
-        printf("Error, h have to be positive");
+        printf("Error, h has to be a natural number");
+        exit(1);
+    }
+    if (h > INT_MAX)
+    {
+        printf("Error, h is too big");
         exit(1);
     }
 }
