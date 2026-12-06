@@ -160,7 +160,7 @@ double getSeriesSum(const double x, const double e)
     double sum = 0.0;
     int n = 1;
 
-    while (fabs(a) >= e - DBL_EPSILON)
+    while (fabs(a) >= e)
     {
         sum += a;
         a *= getCoef(x, n);
