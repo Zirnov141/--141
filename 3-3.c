@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
-#include <float.h>
 
 /**
  * @brief считывание вещественного числа с проверкой ввода
@@ -135,7 +134,7 @@ void checkEpsilon(const double e)
 
 void checkConvergence(const double x)
 {
-    if (fabs(1.0 + x) >= 1.0 - DBL_EPSILON)
+    if (fabs(1.0 + x) > 1.0)
     {
         printf("Error, series diverges at x = %lf\n", x);
         exit(1);
